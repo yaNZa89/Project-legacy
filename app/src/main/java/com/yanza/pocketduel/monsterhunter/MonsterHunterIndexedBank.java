@@ -26,7 +26,7 @@ public final class MonsterHunterIndexedBank {
         long expectedLength = tableEnd;
         for (int i = 0; i < count; i++) {
             int offset = 1 + i * 2;
-            int length = ((data[offset] & 255) << 8) | (data[offset + 1] & 255);
+            int length = (data[offset] & 255) | ((data[offset + 1] & 255) << 8);
             lengths[i] = length;
             expectedLength += length;
         }
