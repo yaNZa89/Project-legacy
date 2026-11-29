@@ -85,6 +85,31 @@ def extract_gif_stream(label, payload):
     manifest.append("[%s] extracted %d GIF images" % (label, count))
     return count
 
+def extract_indexed_bank(label, payload):
+    if len(payload) < 1:
+        return 0
+    count = payload[0]
+    table_end = 1 + count * 2
+    if table_end > len(payload):
+        return 0
+    lengths = [int.from_bytes(payload[1 + i * 2:3 + i * 2], "little")
+               for i in range(count)]
+    if table_end + sum(lengths) != len(payload):
+        manifest.append("[%s] indexed bank layout did not validate" % label)
+        return 0
+    folder = out / safe_name(label + "_records")
+    folder.mkdir(parents=True, exist_ok=True)
+    cursor = table_end
+    for index, size in enumerate(lengths):
+        record = payload[cursor:cursor + size]
+        (folder / ("%03d.bin" % index)).write_bytes(record)
+        manifest.append("[%s] record[%03d] offset=%d size=%d magic=%s" %
+                        (label, index, cursor, size, record[:8].hex()))
+        cursor += size
+    manifest.append("[%s] validated %d indexed records" % (label, count))
+    return count
+
+
 def inspect_bundle(label, payload):
     try:
         zf = zipfile.ZipFile(io.BytesIO(payload))
@@ -112,6 +137,8 @@ with zipfile.ZipFile(jar_path) as jar:
         data = jar.read(name)
         if name == "idata.dat":
             extract_gif_stream(name, data)
+        if name in ("enemy.dat", "pal.dat"):
+            extract_indexed_bank(name, data)
         if name.lower().endswith((".dat",)) or name == "syokibugu":
             inspect_bundle(name, data)
 
