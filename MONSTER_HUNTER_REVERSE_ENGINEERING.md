@@ -31,6 +31,16 @@ The outer JAR has 17 entries: five classes and twelve data files. Several data f
 
 The original `idata.dat` begins with a count of 54 and contains 54 concatenated GIF records. Their boundaries were parsed from the GIF block structure (not by naïvely splitting at signatures), and all 54 images have now been decoded by the native Android catalog. See `MONSTER_HUNTER_IMAGE_INDEX.md` for dimensions and visual identification. The original code also treats image index 19 specially as a paletted image. The native title screen now draws original image 0 (logo); the field test draws image 2 (village illustration), image 5 (wooden HUD panel), and image 22 (map graphic). The `battle23.map` resource has a 20×20 grid with exactly 21 bytes per cell (8,402 total bytes including the two dimension bytes); `MonsterHunterMapData` now validates and exposes those raw records without assigning undocumented meanings to individual fields.
 
+## Indexed resource banks
+
+The original `enemy.dat` and `pal.dat` files use a compact length-prefixed bank format confirmed against the original bytecode's `b.a(index, bank)` reader:
+
+- One unsigned count byte.
+- One little-endian 16-bit length per record.
+- All record payloads concatenated in index order.
+
+Both files validate exactly with this layout: `enemy.dat` contains 131 records (45,015 payload bytes plus a 263-byte table); `pal.dat` contains 18 records (3,007 payload bytes plus a 37-byte table). `MonsterHunterIndexedBank` now parses and validates both banks in native Java and keeps the records accessible by index. The records do not begin with the standard `MB` MBAC signature, so they are not being mislabeled as MBAC files. Their per-record type and which indices are used for the hunter Figure still need to be mapped from the original call sites.
+
 ## 3D model and animation loading path
 
 The player resource `m_pc1.mtra` is 42,019 bytes, starts with the `MT` signature, and declares format version 5 in its first little-endian 16-bit version field. The exact same file is embedded in both `syokibugu` and `mhi_9.sp`.
@@ -38,7 +48,7 @@ The player resource `m_pc1.mtra` is 42,019 bytes, starts with the `MT` signature
 **Important format distinction:** MTRA is an animation/ActionTable resource, not the polygon mesh format used by `Figure`. MascotCapsule uses MBAC for Figure geometry and MTRA for ActionTable animation. The public reverse-engineering notes for MBAC describe packed vertices, normals, polygons, bones, and a 20-byte encrypted trailer; the MTRA notes identify per-bone animation tracks with fixed-point keyframe transforms. The original DoJa bytecode confirms that wrapper `d` constructs `Figure` and `ActionTable` separately from two resource-bank lookups (`b.a(index, bank)`).
 
 For this Monster Hunter build:
-- `MonsterHunterMtraResource` now validates and retains the original `MT`/version-5 animation resource as native data. It does not claim to decode animation frames yet.
+- `MonsterHunterMtraResource` validates and retains the original `MT`/version-5 animation resource as native data. It does not claim to decode animation frames yet.\n- `MonsterHunterIndexedBank` validates and loads the 131-record enemy bank and 18-record palette bank.
 - The corresponding Figure geometry bytes have **not** yet been identified conclusively. The original `Figure` bytes are fetched through the game's indexed resource-bank routine; the next reverse-engineering task is to map those bank indices back to the geometry payload and identify whether the game uses MBAC data or a game-specific packed primitive stream.
 - `Figure.setTexture`, `Figure.setPosture`, and `Graphics3D.renderFigure` are the original rendering path. The native port must replace all three behaviors with its own mesh, skeleton, animation, texture, and camera implementation.
 
