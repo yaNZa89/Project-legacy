@@ -524,9 +524,9 @@ public final class DuelEngine {
                 playerField[target] = null;
                 cpuField[i] = null;
             } else {
-                if (!preventBattleDamage) {
-                    playerLP = Math.max(0, playerLP - (playerField[target].attack - attacker.attack));
-                }
+                // The CPU is the attacking player here, so it takes battle
+                // damage when its ATK is lower than a player's Attack Position monster.
+                cpuLP = Math.max(0, cpuLP - (playerField[target].attack - attacker.attack));
                 moveCpuMonsterFromFieldToCorrectZone(i);
                 cpuField[i] = null;
                 cpuMonsterFaceDown[i] = false;
