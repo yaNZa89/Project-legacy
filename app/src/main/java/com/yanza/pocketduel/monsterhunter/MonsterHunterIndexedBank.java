@@ -3,14 +3,14 @@ package com.yanza.pocketduel.monsterhunter;
 /**
  * Reads the original game's indexed segment bank. Segments are still packed resource streams; they are not decoded meshes.
  *
- * The table is: u8 recordCount, recordCount little-endian u16 lengths,
- * followed by the concatenated record payloads.
+ * The table is: u8 segmentCount, segmentCount little-endian u16 lengths,
+ * followed by the concatenated packed segments.
  */
 public final class MonsterHunterIndexedBank {
     private final byte[][] segments;
 
-    private MonsterHunterIndexedBank(byte[][] records) {
-        this.records = records;
+    private MonsterHunterIndexedBank(byte[][] segments) {
+        this.segments = segments;
     }
 
     public static MonsterHunterIndexedBank parse(byte[] data) {
@@ -37,8 +37,8 @@ public final class MonsterHunterIndexedBank {
         byte[][] segments = new byte[count][];
         int cursor = tableEnd;
         for (int i = 0; i < count; i++) {
-            records[i] = new byte[lengths[i]];
-            System.arraycopy(data, cursor, records[i], 0, lengths[i]);
+            segments[i] = new byte[lengths[i]];
+            System.arraycopy(data, cursor, segments[i], 0, lengths[i]);
             cursor += lengths[i];
         }
         return new MonsterHunterIndexedBank(segments);
@@ -59,7 +59,7 @@ public final class MonsterHunterIndexedBank {
     }
 
     public int getSegmentSize(int index) {
-        if (index < 0 || index >= records.length) {
+        if (index < 0 || index >= segments.length) {
             throw new IndexOutOfBoundsException("Resource record " + index);
         }
         return segments[index].length;
