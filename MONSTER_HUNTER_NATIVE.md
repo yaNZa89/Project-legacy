@@ -21,7 +21,7 @@ The original files are bundled in `app/src/main/assets/monsterhunter/`:
 The JAR inventory contains 17 entries: five application classes (`main.class`, `a.class` through `d.class`) and twelve game-data resources (`enemy.dat`, `exceldata.dat`, `hitdata.dat`, `idata.dat`, `map.dat`, `mons.dat`, `pal.dat`, `SH903i.dat`, `sozai.dat`, `sset.dat`, `syokibugu`, `tdata.dat`). The classes and data formats are being inspected before translating their behavior into native Java.
 
 ## Current state
-The launcher activity, fixed-resolution renderer, physical-key routing, title screen, and temporary field harness are in place. The temporary field shapes are **not** original game graphics, and this is not yet a playable Monster Hunter port. The original assets are now present in the APK source tree but are not yet integrated into the renderer or gameplay.
+The launcher activity, fixed-resolution renderer, physical-key routing, title screen, temporary field harness, and a native `MonsterHunterAssetCatalog` are in place. The catalog reads the original JAR and extracts nested ZIP-style resource entries as byte arrays without loading or executing DoJa classes. The temporary field shapes are **not** original game graphics, and this is not yet a playable Monster Hunter port. The original assets are now loaded into the native resource catalog at startup, but their proprietary model, animation, map, and image formats are not yet integrated into the renderer or gameplay.
 
 ## Archive analysis
 `tools/inspect-monsterhunter-jar.sh` inventories the original JAR, disassembles its classes with `javap`, and probes the binary resources. The Android API 19 GitHub Actions workflow uploads this analysis as the `monsterhunter-doja-analysis` artifact alongside the debug APK.
