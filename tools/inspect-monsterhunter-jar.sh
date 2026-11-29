@@ -40,4 +40,6 @@ done
   done
 } > "$OUT/resource-probes.txt"
 
+python3 tools/inspect-monsterhunter-resources.py "$JAR" "$SP" "$OUT"
+
 echo "Analysis written to $OUT"
