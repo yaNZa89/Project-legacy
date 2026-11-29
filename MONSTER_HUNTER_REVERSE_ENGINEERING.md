@@ -31,15 +31,16 @@ The outer JAR has 17 entries: five classes and twelve data files. Several data f
 
 The original `idata.dat` begins with a count of 54 and contains 54 concatenated GIF records. Their boundaries were parsed from the GIF block structure (not by naïvely splitting at signatures), and all 54 images have now been decoded by the native Android catalog. See `MONSTER_HUNTER_IMAGE_INDEX.md` for dimensions and visual identification. The original code also treats image index 19 specially as a paletted image. The native title screen now draws original image 0 (logo); the field test draws image 2 (village illustration), image 5 (wooden HUD panel), and image 22 (map graphic). The `battle23.map` resource has a 20×20 grid with exactly 21 bytes per cell (8,402 total bytes including the two dimension bytes); `MonsterHunterMapData` now validates and exposes those raw records without assigning undocumented meanings to individual fields.
 
-## Indexed resource banks
+## Indexed resource banks and the main SP resource
 
-The original static method `b.a(int,int)` is the resource segment loader. With a negative first argument it selects `enemy.dat` (`-1`) or `pal.dat` (`-2`), reads the one-byte segment count and a little-endian 16-bit length table, sums lengths up to the requested segment index, then copies that segment's packed bytes. For nonnegative first arguments it reads a corresponding block from the main resource area.
+The original `b.a(int,int)` method has two distinct paths:
 
-The table validates exactly:
-- `enemy.dat`: 131 packed segments; 45,015 segment bytes plus a 263-byte table (45,278 bytes total).
-- `pal.dat`: 18 packed segments; 3,007 segment bytes plus a 37-byte table (3,044 bytes total).
+- A **negative first argument** selects `enemy.dat` (`-1`) or `pal.dat` (`-2`). The second argument is a segment index. The bank starts with a one-byte segment count, followed by little-endian 16-bit segment lengths and concatenated raw segment data. This matches the original method's bytecode and the exact file sizes: 131 segments in `enemy.dat` and 18 in `pal.dat`.
+- A **nonnegative first argument** reads a range from the main `syokibugu` resource area. It reads a small index table, computes the selected packed block's offset and length, and returns those bytes. Only this path constructs `JarInflater` and extracts a named entry from the returned archive bytes.
 
-**Important correction:** these are packed resource segments, not 131 decoded enemy models or 18 decoded palettes. The original loader wraps the selected segment in DoJa `JarInflater`, reads the embedded resource name from the segment header (offset 30, length byte at offset 26), and extracts the named payload. `MonsterHunterIndexedBank` currently validates and retains the raw segments only; it does not yet reproduce `JarInflater` extraction or interpret the resulting payloads. This distinction is now reflected in the native class API and documentation.
+This corrects the earlier interpretation: `JarInflater` is **not** applied to the negative-index enemy/palette segments. Those are passed directly to the relevant native DoJa constructors (for example, texture data). The current `MonsterHunterIndexedBank` parser handles only the negative-index bank format; the main `syokibugu` block index and ZIP extraction still need their own native implementation.
+
+The extracted `syokibugu` file contains several ZIP local-header / central-directory sequences, including the `m_pc1.mtra` animation entry. Its original loader's block-index mapping must be reproduced before the Figure geometry and ActionTable entries can be resolved reliably.
 
 ## 3D model and animation loading path
 
@@ -48,7 +49,7 @@ The player resource `m_pc1.mtra` is 42,019 bytes, starts with the `MT` signature
 **Important format distinction:** MTRA is an animation/ActionTable resource, not the polygon mesh format used by `Figure`. MascotCapsule uses MBAC for Figure geometry and MTRA for ActionTable animation. The public reverse-engineering notes for MBAC describe packed vertices, normals, polygons, bones, and a 20-byte encrypted trailer; the MTRA notes identify per-bone animation tracks with fixed-point keyframe transforms. The original DoJa bytecode confirms that wrapper `d` constructs `Figure` and `ActionTable` separately from two resource-bank lookups (`b.a(index, bank)`).
 
 For this Monster Hunter build:
-- `MonsterHunterMtraResource` validates and retains the original `MT`/version-5 animation resource as native data. It does not claim to decode animation frames yet.\n- `MonsterHunterIndexedBank` validates and retains the 131 enemy-bank and 18 palette-bank packed segments. DoJa `JarInflater` extraction is not ported yet.
+- `MonsterHunterMtraResource` validates and retains the original `MT`/version-5 animation resource as native data. It does not claim to decode animation frames yet.\n- `MonsterHunterIndexedBank` validates and retains the 131 enemy-bank and 18 palette-bank raw segments. These are separate from the main `syokibugu` ZIP blocks.
 - The corresponding Figure geometry bytes have **not** yet been identified conclusively. The original `Figure` bytes are fetched through the game's indexed resource-bank routine; the next reverse-engineering task is to map those bank indices back to the geometry payload and identify whether the game uses MBAC data or a game-specific packed primitive stream.
 - `Figure.setTexture`, `Figure.setPosture`, and `Graphics3D.renderFigure` are the original rendering path. The native port must replace all three behaviors with its own mesh, skeleton, animation, texture, and camera implementation.
 
