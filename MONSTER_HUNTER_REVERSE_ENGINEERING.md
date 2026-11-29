@@ -31,6 +31,14 @@ The outer JAR has 17 entries: five classes and twelve data files. Several data f
 
 The original `idata.dat` begins with a count of 54 and contains 54 concatenated GIF records. Their boundaries were parsed from the GIF block structure (not by naïvely splitting at signatures), and all 54 images have now been decoded by the native Android catalog. See `MONSTER_HUNTER_IMAGE_INDEX.md` for dimensions and visual identification. The original code also treats image index 19 specially as a paletted image. The native title screen now draws original image 0 (logo); the field test draws image 2 (village illustration), image 5 (wooden HUD panel), and image 22 (map graphic). The `battle23.map` resource has a 20×20 grid with exactly 21 bytes per cell (8,402 total bytes including the two dimension bytes); `MonsterHunterMapData` now validates and exposes those raw records without assigning undocumented meanings to individual fields.
 
+## 3D model and animation loading path
+
+The player model package `m_pc1.mtra` is 42,019 bytes and begins with the `MT` marker. It is not a normal ZIP file (there are no standard ZIP local-file headers in the package). The original loader first indexes the package into compact table objects, then extracts selected byte ranges and passes those ranges through DoJa `JarInflater`. The extracted named entries are passed to the DoJa 3D constructors:
+- `new Figure(byte[])` for mesh/figure geometry
+- `new ActionTable(byte[])` for animation/action data
+
+The game wrapper class `d` stores the resulting `Figure`, `ActionTable`, and up to three textures, then calls `Figure.setTexture`, `Figure.setPosture`, and `Graphics3D.renderFigure`. This confirms the native replacement must decode both the geometry stream and the animation/action table; simply drawing the extracted GIFs cannot reproduce the hunter model. The next format task is to map the `MT` package directory and the DoJa JarInflater-compatible compressed entries before implementing the native mesh decoder.
+
 ## Network and save dependencies
 
 The original code contains URL construction and network/save flows, including:
