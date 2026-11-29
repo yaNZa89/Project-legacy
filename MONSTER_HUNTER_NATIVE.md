@@ -1,6 +1,6 @@
 # Monster Hunter Native Android 4.4 (API 19)
 
-This branch starts a **clean native Android rebuild**. It does not embed or launch PocketDoJa, FreeJ2ME, or another emulator.
+This branch is a **clean native Android rebuild**. It does not embed or launch PocketDoJa, FreeJ2ME, or another emulator.
 
 ## Target
 - Android 4.4 KitKat, minimum API 19
@@ -12,14 +12,19 @@ This branch starts a **clean native Android rebuild**. It does not embed or laun
 - Right softkey / Back: back
 - Numeric keys 1-9 reserved for item/action shortcuts
 
-## Current state
-The first engine harness is in place: launcher activity, fixed-resolution rendering, keypad event routing, title screen, and a temporary field used to verify movement and input. Temporary shapes are **not** original game graphics and this is not yet a playable Monster Hunter port.
+## Original source resources imported
+The original files are bundled in `app/src/main/assets/monsterhunter/`:
+- `mhi_9.jar` — original DoJa 5.0 application archive (854,515 bytes)
+- `mhi_9.jam` — application metadata (337 bytes)
+- `mhi_9.sp` — companion SP resource (56,320 bytes)
 
-## Required source material
-The Monster Hunter DoJa game archive and its companion JAM/SP resources are not currently present in this repository or the accessible file library. They are required to inspect the original assets, maps, scripts, item data, animation frames, and gameplay rules. The next implementation stage is to import and analyze those resources, then replace the temporary field with the actual game systems.
+The JAR inventory contains 17 entries: five application classes (`main.class`, `a.class` through `d.class`) and twelve game-data resources (`enemy.dat`, `exceldata.dat`, `hitdata.dat`, `idata.dat`, `map.dat`, `mons.dat`, `pal.dat`, `SH903i.dat`, `sozai.dat`, `sset.dat`, `syokibugu`, `tdata.dat`). The classes and data formats are being inspected before translating their behavior into native Java.
+
+## Current state
+The launcher activity, fixed-resolution renderer, physical-key routing, title screen, and temporary field harness are in place. The temporary field shapes are **not** original game graphics, and this is not yet a playable Monster Hunter port. The original assets are now present in the APK source tree but are not yet integrated into the renderer or gameplay.
+
+## Archive analysis
+`tools/inspect-monsterhunter-jar.sh` inventories the original JAR, disassembles its classes with `javap`, and probes the binary resources. The Android API 19 GitHub Actions workflow uploads this analysis as the `monsterhunter-doja-analysis` artifact alongside the debug APK.
 
 ## Build
-Use the repository's existing Android Gradle setup and run:
-`gradle assembleDebug`
-
-Minimum SDK remains 19. Keep dependencies compatible with Android 4.4 and Java 7/8-era Android APIs.
+Run `gradle assembleDebug`. Minimum SDK remains 19; keep Android 4.4 compatibility and avoid emulator runtimes.
