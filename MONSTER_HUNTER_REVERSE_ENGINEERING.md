@@ -33,11 +33,18 @@ The original `idata.dat` begins with a count of 54 and contains 54 concatenated 
 
 ## 3D model and animation loading path
 
-The player model package `m_pc1.mtra` is 42,019 bytes and begins with the `MT` marker. It is not a normal ZIP file (there are no standard ZIP local-file headers in the package). The original loader first indexes the package into compact table objects, then extracts selected byte ranges and passes those ranges through DoJa `JarInflater`. The extracted named entries are passed to the DoJa 3D constructors:
-- `new Figure(byte[])` for mesh/figure geometry
-- `new ActionTable(byte[])` for animation/action data
+The player resource `m_pc1.mtra` is 42,019 bytes, starts with the `MT` signature, and declares format version 5 in its first little-endian 16-bit version field. The exact same file is embedded in both `syokibugu` and `mhi_9.sp`.
 
-The game wrapper class `d` stores the resulting `Figure`, `ActionTable`, and up to three textures, then calls `Figure.setTexture`, `Figure.setPosture`, and `Graphics3D.renderFigure`. This confirms the native replacement must decode both the geometry stream and the animation/action table; simply drawing the extracted GIFs cannot reproduce the hunter model. The next format task is to map the `MT` package directory and the DoJa JarInflater-compatible compressed entries before implementing the native mesh decoder.
+**Important format distinction:** MTRA is an animation/ActionTable resource, not the polygon mesh format used by `Figure`. MascotCapsule uses MBAC for Figure geometry and MTRA for ActionTable animation. The public reverse-engineering notes for MBAC describe packed vertices, normals, polygons, bones, and a 20-byte encrypted trailer; the MTRA notes identify per-bone animation tracks with fixed-point keyframe transforms. The original DoJa bytecode confirms that wrapper `d` constructs `Figure` and `ActionTable` separately from two resource-bank lookups (`b.a(index, bank)`).
+
+For this Monster Hunter build:
+- `MonsterHunterMtraResource` now validates and retains the original `MT`/version-5 animation resource as native data. It does not claim to decode animation frames yet.
+- The corresponding Figure geometry bytes have **not** yet been identified conclusively. The original `Figure` bytes are fetched through the game's indexed resource-bank routine; the next reverse-engineering task is to map those bank indices back to the geometry payload and identify whether the game uses MBAC data or a game-specific packed primitive stream.
+- `Figure.setTexture`, `Figure.setPosture`, and `Graphics3D.renderFigure` are the original rendering path. The native port must replace all three behaviors with its own mesh, skeleton, animation, texture, and camera implementation.
+
+Useful format references:
+- MBAC geometry description: https://github.com/j2me-preservation/MascotCapsule/blob/master/Format_Descriptions/MBAC.md
+- MTRA overview and fixed-point animation notes: https://minexew.github.io/2018/12/29/mascotcapsule.html
 
 ## Network and save dependencies
 
