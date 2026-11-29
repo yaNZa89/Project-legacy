@@ -1,6 +1,7 @@
 package com.yanza.pocketduel.monsterhunter;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -26,6 +27,7 @@ public final class MonsterHunterEngine extends View {
     private boolean running;
     private long lastFrame;
     private String resourceStatus = "ORIGINAL DATA: NOT LOADED";
+    private MonsterHunterAssetCatalog assets;
 
     public MonsterHunterEngine(Context context) {
         super(context);
@@ -40,6 +42,12 @@ public final class MonsterHunterEngine extends View {
 
     public void setResourceStatus(String status) {
         resourceStatus = status;
+        postInvalidate();
+    }
+
+    public void setAssetCatalog(MonsterHunterAssetCatalog catalog) {
+        assets = catalog;
+        resourceStatus = catalog.getImageCount() + " ORIGINAL IMAGES DECODED";
         postInvalidate();
     }
     public void pause() { running = false; }
@@ -115,39 +123,55 @@ public final class MonsterHunterEngine extends View {
     }
 
     private void drawTitle(Canvas c) {
-        c.drawColor(Color.rgb(17, 25, 31));
-        fill(c, 0, 0, 240, 76, Color.rgb(38, 53, 47));
-        text(c, "MONSTER HUNTER", 120, 34, 19, Color.WHITE, true, true);
-        text(c, "NATIVE ANDROID ENGINE", 120, 57, 8, Color.rgb(201, 213, 191), false, true);
-        fill(c, 22, 103, 218, 279, Color.rgb(28, 36, 37));
-        text(c, "ENGINE TEST BUILD", 120, 127, 10, Color.rgb(220, 190, 118), true, true);
+        c.drawColor(Color.rgb(12, 17, 20));
+        fill(c, 0, 0, 240, 320, Color.rgb(27, 35, 31));
+        drawImage(c, 0, 15, 17, 225, 164);
+        fill(c, 20, 178, 220, 289, Color.argb(220, 12, 18, 18));
         String[] menu = {"NEW GAME", "CONTINUE", "OPTIONS"};
         for (int i = 0; i < menu.length; i++) {
-            int y = 166 + i * 35;
-            if (state.selection == i) fill(c, 40, y - 17, 200, y + 7, Color.rgb(83, 105, 76));
+            int y = 207 + i * 34;
+            if (state.selection == i) {
+                fill(c, 39, y - 17, 201, y + 8, Color.rgb(91, 72, 34));
+                text(c, ">", 51, y, 13, Color.rgb(255, 224, 139), true, false);
+            }
             text(c, menu[i], 120, y, 12, Color.WHITE, state.selection == i, true);
         }
-        text(c, "D-PAD: SELECT     CENTER: OK", 120, 294, 8, Color.LTGRAY, false, true);
-        text(c, resourceStatus, 120, 309, 7, Color.GRAY, false, true);
+        text(c, "D-PAD SELECT   CENTER CONFIRM", 120, 302, 7, Color.LTGRAY, false, true);
+        text(c, resourceStatus, 120, 314, 7, Color.rgb(179, 205, 169), false, true);
     }
 
     private void drawField(Canvas c) {
-        c.drawColor(Color.rgb(91, 119, 83));
-        fill(c, 0, 0, 240, 92, Color.rgb(57, 83, 70));
-        fill(c, 0, 92, 240, 320, Color.rgb(105, 129, 83));
-        // Temporary terrain grid for validating the logical framebuffer and movement.
-        for (int x = 0; x < 240; x += 24) line(c, x, 92, x, 320, Color.argb(45, 20, 45, 25));
-        for (int y = 100; y < 320; y += 24) line(c, 0, y, 240, y, Color.argb(45, 20, 45, 25));
-        fill(c, 7, 7, 233, 82, Color.argb(225, 18, 27, 30));
-        text(c, "FIELD / INPUT TEST", 12, 22, 10, Color.WHITE, true, false);
-        text(c, "HP 100/100     STAMINA 100", 12, 40, 8, Color.rgb(240, 232, 202), false, false);
-        text(c, state.actionText, 12, 63, 8, Color.rgb(255, 222, 142), false, false);
-        // Temporary marker, not an original Monster Hunter character sprite.
+        c.drawColor(Color.rgb(35, 48, 39));
+        drawImage(c, 2, 0, 67, 240, 291);
+        fill(c, 0, 0, 240, 66, Color.argb(205, 10, 15, 17));
+        drawImage(c, 5, 8, 5, 232, 67);
+        text(c, "HUNTER", 45, 25, 8, Color.WHITE, true, false);
+        text(c, "HP", 13, 43, 7, Color.WHITE, true, false);
+        fill(c, 34, 36, 112, 43, Color.rgb(70, 20, 16));
+        fill(c, 34, 36, 108, 43, Color.rgb(190, 46, 31));
+        text(c, "ST", 121, 43, 7, Color.WHITE, true, false);
+        fill(c, 139, 36, 211, 43, Color.rgb(28, 47, 19));
+        fill(c, 139, 36, 204, 43, Color.rgb(125, 175, 56));
+        text(c, state.actionText, 13, 58, 7, Color.rgb(255, 235, 177), false, false);
+        // Temporary movement marker: original 3D player model is not yet decoded.
         fill(c, state.hunterX - 5, state.hunterY - 12, state.hunterX + 5, state.hunterY + 12, Color.rgb(45, 48, 54));
         fill(c, state.hunterX - 8, state.hunterY - 8, state.hunterX + 8, state.hunterY + 3, Color.rgb(190, 177, 132));
         fill(c, state.hunterX - 4, state.hunterY - 18, state.hunterX + 4, state.hunterY - 10, Color.rgb(205, 167, 126));
-        text(c, "D-PAD MOVE  OK ATTACK", 120, 300, 8, Color.WHITE, true, true);
-        text(c, "SOFT-L MENU   SOFT-R BACK", 120, 313, 7, Color.WHITE, false, true);
+        drawImage(c, 22, 171, 214, 234, 285);
+        fill(c, 0, 291, 240, 320, Color.argb(225, 12, 18, 18));
+        text(c, "D-PAD MOVE   OK ACTION", 120, 303, 8, Color.WHITE, true, true);
+        text(c, "SOFT-L MENU   SOFT-R BACK", 120, 315, 7, Color.LTGRAY, false, true);
+    }
+
+    private void drawImage(Canvas canvas, int index, float left, float top, float right, float bottom) {
+        if (assets == null) return;
+        Bitmap bitmap = assets.getImage(index);
+        if (bitmap == null || bitmap.isRecycled()) return;
+        p.setColor(Color.WHITE);
+        p.setAlpha(255);
+        p.setStyle(Paint.Style.FILL);
+        p.setFilterBitmap(false);
+        canvas.drawBitmap(bitmap, null, new RectF(left, top, right, bottom), p);
     }
 
     private void fill(Canvas c, float l, float t, float rr, float b, int color) {
