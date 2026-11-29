@@ -24,7 +24,8 @@ public final class MonsterHunterEngine extends View {
     private final RectF r = new RectF();
     private final State state = new State();
     private boolean running;
-    private long lastFrame;\n    private String resourceStatus = "ORIGINAL DATA: NOT LOADED";
+    private long lastFrame;
+    private String resourceStatus = "ORIGINAL DATA: NOT LOADED";
 
     public MonsterHunterEngine(Context context) {
         super(context);
@@ -35,7 +36,12 @@ public final class MonsterHunterEngine extends View {
         setBackgroundColor(Color.BLACK);
     }
 
-    public void start() { running = true; lastFrame = System.currentTimeMillis(); postInvalidate(); }\n\n    public void setResourceStatus(String status) {\n        resourceStatus = status;\n        postInvalidate();\n    }
+    public void start() { running = true; lastFrame = System.currentTimeMillis(); postInvalidate(); }
+
+    public void setResourceStatus(String status) {
+        resourceStatus = status;
+        postInvalidate();
+    }
     public void pause() { running = false; }
     public void resume() { if (!running) { running = true; lastFrame = System.currentTimeMillis(); postInvalidate(); } }
     public void stop() { running = false; }
