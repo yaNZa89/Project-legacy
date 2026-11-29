@@ -21,8 +21,10 @@ public final class MonsterHunterActivity extends Activity {
             MonsterHunterAssetCatalog catalog = new MonsterHunterAssetCatalog(getAssets());
             catalog.load();
             engine.setAssetCatalog(catalog);
-        } catch (java.io.IOException error) {
-            engine.setResourceStatus("RESOURCE LOAD ERROR");
+            MonsterHunterMapData map = MonsterHunterMapData.parse(catalog.get("map.dat/battle23.map"));
+            engine.setMapData(map);
+        } catch (Exception error) {
+            engine.setResourceStatus("ORIGINAL RESOURCE ERROR");
         }
         engine.start();
     }
