@@ -23,7 +23,10 @@ The JAR inventory contains 17 entries: five application classes (`main.class`, `
 ## Current state
 The launcher activity, fixed-resolution renderer, physical-key routing, title screen, temporary field harness, and a native `MonsterHunterAssetCatalog` are in place. The catalog reads the original JAR and extracts nested ZIP-style resource entries as byte arrays without loading or executing DoJa classes. The temporary field shapes are **not** original game graphics, and this is not yet a playable Monster Hunter port. The original assets are now loaded into the native resource catalog at startup, but their proprietary model, animation, map, and image formats are not yet integrated into the renderer or gameplay.
 
-## Reverse-engineering notes\nSee `MONSTER_HUNTER_REVERSE_ENGINEERING.md` for the current class map, embedded resource inventory, 54-image table discovery, and original network/save dependencies.\n\n## Archive analysis
+## Reverse-engineering notes
+See `MONSTER_HUNTER_REVERSE_ENGINEERING.md` for the current class map, embedded resource inventory, 54-image table discovery, and original network/save dependencies.
+
+## Archive analysis
 `tools/inspect-monsterhunter-jar.sh` inventories the original JAR, disassembles its classes with `javap`, and probes the binary resources. The Android API 19 GitHub Actions workflow uploads this analysis as the `monsterhunter-doja-analysis` artifact alongside the debug APK.
 
 ## Build
