@@ -20,7 +20,7 @@ public final class MonsterHunterActivity extends Activity {
         try {
             MonsterHunterAssetCatalog catalog = new MonsterHunterAssetCatalog(getAssets());
             catalog.load();
-            engine.setResourceStatus("ORIGINAL DATA LOADED: " + catalog.size() + " FILES");
+            engine.setAssetCatalog(catalog);
         } catch (java.io.IOException error) {
             engine.setResourceStatus("RESOURCE LOAD ERROR");
         }
