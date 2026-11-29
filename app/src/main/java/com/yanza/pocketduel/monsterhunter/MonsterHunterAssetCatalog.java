@@ -145,26 +145,42 @@ public final class MonsterHunterAssetCatalog {
         return -1;
     }
 
+    /**
+     * Some original resources are a sequence of independent ZIP streams rather
+     * than one ZIP file. In particular, syokibugu has a three-byte prefix and
+     * four concatenated archives (MBAC, two texture BMPs, and MTRA).
+     */
     private void unpackEmbedded(String bundleName, byte[] data) throws IOException {
-        int offset = findZipHeader(data);
-        if (offset < 0) return;
-        ZipInputStream nested = new ZipInputStream(new ByteArrayInputStream(data, offset, data.length - offset));
-        try {
-            ZipEntry entry;
-            while ((entry = nested.getNextEntry()) != null) {
-                if (!entry.isDirectory()) {
-                    String qualified = bundleName + "/" + entry.getName();
-                    put(qualified, readAll(nested));
+        int searchFrom = 0;
+        int offset;
+        while ((offset = findZipHeader(data, searchFrom)) >= 0) {
+            ZipInputStream nested = new ZipInputStream(
+                    new ByteArrayInputStream(data, offset, data.length - offset));
+            boolean foundEntry = false;
+            try {
+                ZipEntry entry = nested.getNextEntry();
+                if (entry != null) {
+                    foundEntry = true;
+                    if (!entry.isDirectory()) {
+                        String qualified = bundleName + "/" + entry.getName();
+                        put(qualified, readAll(nested));
+                    }
+                    nested.closeEntry();
                 }
-                nested.closeEntry();
+            } finally {
+                nested.close();
             }
-        } finally {
-            nested.close();
+            // Advance past this local header. The next independent archive
+            // begins after the current archive's central directory.
+            searchFrom = offset + 4;
+            if (!foundEntry) {
+                if (searchFrom >= data.length) break;
+            }
         }
     }
 
-    private static int findZipHeader(byte[] data) {
-        for (int i = 0; i + 3 < data.length; i++) {
+    private static int findZipHeader(byte[] data, int from) {
+        for (int i = Math.max(0, from); i + 3 < data.length; i++) {
             if (data[i] == 'P' && data[i + 1] == 'K'
                     && data[i + 2] == 3 && data[i + 3] == 4) return i;
         }
