@@ -28,6 +28,7 @@ public final class MonsterHunterEngine extends View {
     private long lastFrame;
     private String resourceStatus = "ORIGINAL DATA: NOT LOADED";
     private MonsterHunterAssetCatalog assets;
+    private MonsterHunterMapData mapData;
 
     public MonsterHunterEngine(Context context) {
         super(context);
@@ -48,6 +49,15 @@ public final class MonsterHunterEngine extends View {
     public void setAssetCatalog(MonsterHunterAssetCatalog catalog) {
         assets = catalog;
         resourceStatus = catalog.getImageCount() + " ORIGINAL IMAGES DECODED";
+        postInvalidate();
+    }
+
+    public void setMapData(MonsterHunterMapData map) {
+        mapData = map;
+        if (mapData != null) {
+            resourceStatus = assets.getImageCount() + " IMAGES / MAP " + mapData.getWidth()
+                    + "x" + mapData.getHeight();
+        }
         postInvalidate();
     }
     public void pause() { running = false; }
