@@ -29,6 +29,8 @@ public final class MonsterHunterEngine extends View {
     private String resourceStatus = "ORIGINAL DATA: NOT LOADED";
     private MonsterHunterAssetCatalog assets;
     private MonsterHunterMapData mapData;
+    private MonsterHunterMbacResource geometryData;
+    private MonsterHunterMtraResource animationData;
 
     public MonsterHunterEngine(Context context) {
         super(context);
@@ -61,11 +63,24 @@ public final class MonsterHunterEngine extends View {
         postInvalidate();
     }
 
+    public void setGeometryResource(MonsterHunterMbacResource geometry) {
+        geometryData = geometry;
+        if (geometryData != null) {
+            resourceStatus = assets.getImageCount() + " IMG / MBAC v"
+                    + geometryData.getVersion() + " / V" + geometryData.getVertexCount()
+                    + " T" + geometryData.getTriangleCount() + " Q"
+                    + geometryData.getQuadCount() + " B" + geometryData.getBoneCount();
+        }
+        postInvalidate();
+    }
+
     public void setAnimationResource(MonsterHunterMtraResource animation) {
-        if (animation != null) {
-            resourceStatus = assets.getImageCount() + " IMAGES / MAP "
-                    + mapData.getWidth() + "x" + mapData.getHeight()
-                    + " / MTRA v" + animation.getFormatVersion();
+        animationData = animation;
+        if (animationData != null) {
+            resourceStatus = assets.getImageCount() + " IMG / MBAC v"
+                    + (geometryData == null ? "?" : geometryData.getVersion())
+                    + " / MTRA v" + animationData.getFormatVersion()
+                    + " / BONES " + (geometryData == null ? "?" : geometryData.getBoneCount());
         }
         postInvalidate();
     }
