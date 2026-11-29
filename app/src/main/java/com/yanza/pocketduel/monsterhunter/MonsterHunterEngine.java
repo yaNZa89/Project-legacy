@@ -60,6 +60,15 @@ public final class MonsterHunterEngine extends View {
         }
         postInvalidate();
     }
+
+    public void setAnimationResource(MonsterHunterMtraResource animation) {
+        if (animation != null) {
+            resourceStatus = assets.getImageCount() + " IMAGES / MAP "
+                    + mapData.getWidth() + "x" + mapData.getHeight()
+                    + " / MTRA v" + animation.getFormatVersion();
+        }
+        postInvalidate();
+    }
     public void pause() { running = false; }
     public void resume() { if (!running) { running = true; lastFrame = System.currentTimeMillis(); postInvalidate(); } }
     public void stop() { running = false; }
