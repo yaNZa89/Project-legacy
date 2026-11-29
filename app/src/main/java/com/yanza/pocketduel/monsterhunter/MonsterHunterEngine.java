@@ -69,6 +69,15 @@ public final class MonsterHunterEngine extends View {
         }
         postInvalidate();
     }
+
+    public void setResourceBanks(MonsterHunterIndexedBank enemy, MonsterHunterIndexedBank palette) {
+        if (enemy != null && palette != null) {
+            resourceStatus = assets.getImageCount() + " IMG / MAP "
+                    + mapData.getWidth() + "x" + mapData.getHeight()
+                    + " / MTRA v5 / BANKS " + enemy.size() + "+" + palette.size();
+        }
+        postInvalidate();
+    }
     public void pause() { running = false; }
     public void resume() { if (!running) { running = true; lastFrame = System.currentTimeMillis(); postInvalidate(); } }
     public void stop() { running = false; }
