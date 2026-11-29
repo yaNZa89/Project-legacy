@@ -15,6 +15,76 @@ manifest = []
 def safe_name(name):
     return re.sub(r"[^A-Za-z0-9._/-]+", "_", name).replace("../", "")
 
+
+def find_gif_end(data, start):
+    p = start + 6
+    if p + 7 > len(data):
+        return None
+    flags = data[p + 4]
+    p += 7
+    if flags & 0x80:
+        p += 3 * (1 << ((flags & 7) + 1))
+    while p < len(data):
+        marker = data[p]
+        p += 1
+        if marker == 0x3B:
+            return p
+        if marker == 0x21:
+            if p >= len(data):
+                return None
+            p += 1
+            while p < len(data):
+                size = data[p]
+                p += 1
+                if size == 0:
+                    break
+                p += size
+        elif marker == 0x2C:
+            if p + 9 > len(data):
+                return None
+            flags = data[p + 8]
+            p += 9
+            if flags & 0x80:
+                p += 3 * (1 << ((flags & 7) + 1))
+            if p >= len(data):
+                return None
+            p += 1
+            while p < len(data):
+                size = data[p]
+                p += 1
+                if size == 0:
+                    break
+                p += size
+        else:
+            return None
+    return None
+
+
+def extract_gif_stream(label, payload):
+    starts = [m.start() for m in re.finditer(b"GIF8[79]a", payload)]
+    if not starts:
+        return 0
+    folder = out / "images"
+    folder.mkdir(parents=True, exist_ok=True)
+    count = 0
+    for start in starts:
+        end = find_gif_end(payload, start)
+        if end is None:
+            manifest.append(f"  GIF parse failed at byte {start}")
+            continue
+        target = folder / ("%02d.gif" % count)
+        target.write_bytes(payload[start:end])
+        try:
+            from PIL import Image
+            with Image.open(io.BytesIO(payload[start:end])) as image:
+                dimensions = "%dx%d" % (image.width, image.height)
+        except Exception:
+            dimensions = "unknown dimensions"
+        manifest.append("  image[%02d] %s, %d bytes" % (count, dimensions, end-start))
+        count += 1
+    manifest.append("[%s] extracted %d GIF images" % (label, count))
+    return count
+
 def inspect_bundle(label, payload):
     try:
         zf = zipfile.ZipFile(io.BytesIO(payload))
@@ -40,6 +110,8 @@ def inspect_bundle(label, payload):
 with zipfile.ZipFile(jar_path) as jar:
     for name in jar.namelist():
         data = jar.read(name)
+        if name == "idata.dat":
+            extract_gif_stream(name, data)
         if name.lower().endswith((".dat",)) or name == "syokibugu":
             inspect_bundle(name, data)
 
