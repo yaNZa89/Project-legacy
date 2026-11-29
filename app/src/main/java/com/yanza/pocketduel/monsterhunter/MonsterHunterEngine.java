@@ -87,9 +87,11 @@ public final class MonsterHunterEngine extends View {
 
     public void setResourceBanks(MonsterHunterIndexedBank enemy, MonsterHunterIndexedBank palette) {
         if (enemy != null && palette != null) {
-            resourceStatus = assets.getImageCount() + " IMG / MAP "
-                    + mapData.getWidth() + "x" + mapData.getHeight()
-                    + " / MTRA v5 / BANKS " + enemy.size() + "+" + palette.size();
+            resourceStatus = assets.getImageCount() + " IMG / MBAC v"
+                    + (geometryData == null ? "?" : geometryData.getVersion())
+                    + " V" + (geometryData == null ? "?" : geometryData.getVertexCount())
+                    + " / MTRA v" + (animationData == null ? "?" : animationData.getFormatVersion())
+                    + " / BANKS " + enemy.size() + "+" + palette.size();
         }
         postInvalidate();
     }
