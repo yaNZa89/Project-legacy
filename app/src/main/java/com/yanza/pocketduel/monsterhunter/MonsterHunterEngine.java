@@ -12,7 +12,7 @@ import android.view.View;
  * First native engine slice: fixed 240x320 logical framebuffer, physical-key input,
  * deterministic update loop and Canvas renderer. Original game assets/data are
  * intentionally not fabricated; this screen is an engine harness until source
- * resources are restored and mapped.
+ * original resources are decoded and mapped.
  */
 public final class MonsterHunterEngine extends View {
     private static final int LOGICAL_W = 240;
