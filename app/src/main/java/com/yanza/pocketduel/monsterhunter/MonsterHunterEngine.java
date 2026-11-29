@@ -24,7 +24,7 @@ public final class MonsterHunterEngine extends View {
     private final RectF r = new RectF();
     private final State state = new State();
     private boolean running;
-    private long lastFrame;
+    private long lastFrame;\n    private String resourceStatus = "ORIGINAL DATA: NOT LOADED";
 
     public MonsterHunterEngine(Context context) {
         super(context);
@@ -35,7 +35,7 @@ public final class MonsterHunterEngine extends View {
         setBackgroundColor(Color.BLACK);
     }
 
-    public void start() { running = true; lastFrame = System.currentTimeMillis(); postInvalidate(); }
+    public void start() { running = true; lastFrame = System.currentTimeMillis(); postInvalidate(); }\n\n    public void setResourceStatus(String status) {\n        resourceStatus = status;\n        postInvalidate();\n    }
     public void pause() { running = false; }
     public void resume() { if (!running) { running = true; lastFrame = System.currentTimeMillis(); postInvalidate(); } }
     public void stop() { running = false; }
@@ -122,7 +122,7 @@ public final class MonsterHunterEngine extends View {
             text(c, menu[i], 120, y, 12, Color.WHITE, state.selection == i, true);
         }
         text(c, "D-PAD: SELECT     CENTER: OK", 120, 294, 8, Color.LTGRAY, false, true);
-        text(c, "Prototype screen - game resources pending", 120, 309, 7, Color.GRAY, false, true);
+        text(c, resourceStatus, 120, 309, 7, Color.GRAY, false, true);
     }
 
     private void drawField(Canvas c) {
