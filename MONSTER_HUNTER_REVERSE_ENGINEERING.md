@@ -33,13 +33,13 @@ The original `idata.dat` begins with a count of 54 and contains 54 concatenated 
 
 ## Indexed resource banks
 
-The original `enemy.dat` and `pal.dat` files use a compact length-prefixed bank format confirmed against the original bytecode's `b.a(index, bank)` reader:
+The original static method `b.a(int,int)` is the resource segment loader. With a negative first argument it selects `enemy.dat` (`-1`) or `pal.dat` (`-2`), reads the one-byte segment count and a little-endian 16-bit length table, sums lengths up to the requested segment index, then copies that segment's packed bytes. For nonnegative first arguments it reads a corresponding block from the main resource area.
 
-- One unsigned count byte.
-- One little-endian 16-bit length per record.
-- All record payloads concatenated in index order.
+The table validates exactly:
+- `enemy.dat`: 131 packed segments; 45,015 segment bytes plus a 263-byte table (45,278 bytes total).
+- `pal.dat`: 18 packed segments; 3,007 segment bytes plus a 37-byte table (3,044 bytes total).
 
-Both files validate exactly with this layout: `enemy.dat` contains 131 records (45,015 payload bytes plus a 263-byte table); `pal.dat` contains 18 records (3,007 payload bytes plus a 37-byte table). `MonsterHunterIndexedBank` now parses and validates both banks in native Java and keeps the records accessible by index. The records do not begin with the standard `MB` MBAC signature, so they are not being mislabeled as MBAC files. Their per-record type and which indices are used for the hunter Figure still need to be mapped from the original call sites.
+**Important correction:** these are packed resource segments, not 131 decoded enemy models or 18 decoded palettes. The original loader wraps the selected segment in DoJa `JarInflater`, reads the embedded resource name from the segment header (offset 30, length byte at offset 26), and extracts the named payload. `MonsterHunterIndexedBank` currently validates and retains the raw segments only; it does not yet reproduce `JarInflater` extraction or interpret the resulting payloads. This distinction is now reflected in the native class API and documentation.
 
 ## 3D model and animation loading path
 
@@ -48,7 +48,7 @@ The player resource `m_pc1.mtra` is 42,019 bytes, starts with the `MT` signature
 **Important format distinction:** MTRA is an animation/ActionTable resource, not the polygon mesh format used by `Figure`. MascotCapsule uses MBAC for Figure geometry and MTRA for ActionTable animation. The public reverse-engineering notes for MBAC describe packed vertices, normals, polygons, bones, and a 20-byte encrypted trailer; the MTRA notes identify per-bone animation tracks with fixed-point keyframe transforms. The original DoJa bytecode confirms that wrapper `d` constructs `Figure` and `ActionTable` separately from two resource-bank lookups (`b.a(index, bank)`).
 
 For this Monster Hunter build:
-- `MonsterHunterMtraResource` validates and retains the original `MT`/version-5 animation resource as native data. It does not claim to decode animation frames yet.\n- `MonsterHunterIndexedBank` validates and loads the 131-record enemy bank and 18-record palette bank.
+- `MonsterHunterMtraResource` validates and retains the original `MT`/version-5 animation resource as native data. It does not claim to decode animation frames yet.\n- `MonsterHunterIndexedBank` validates and retains the 131 enemy-bank and 18 palette-bank packed segments. DoJa `JarInflater` extraction is not ported yet.
 - The corresponding Figure geometry bytes have **not** yet been identified conclusively. The original `Figure` bytes are fetched through the game's indexed resource-bank routine; the next reverse-engineering task is to map those bank indices back to the geometry payload and identify whether the game uses MBAC data or a game-specific packed primitive stream.
 - `Figure.setTexture`, `Figure.setPosture`, and `Graphics3D.renderFigure` are the original rendering path. The native port must replace all three behaviors with its own mesh, skeleton, animation, texture, and camera implementation.
 
