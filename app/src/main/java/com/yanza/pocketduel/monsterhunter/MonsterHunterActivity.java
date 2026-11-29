@@ -23,6 +23,9 @@ public final class MonsterHunterActivity extends Activity {
             engine.setAssetCatalog(catalog);
             MonsterHunterMapData map = MonsterHunterMapData.parse(catalog.get("map.dat/battle23.map"));
             engine.setMapData(map);
+            MonsterHunterMtraResource animation = new MonsterHunterMtraResource(
+                    catalog.get("syokibugu/m_pc1.mtra"));
+            engine.setAnimationResource(animation);
         } catch (Exception error) {
             engine.setResourceStatus("ORIGINAL RESOURCE ERROR");
         }
