@@ -17,6 +17,13 @@ public final class MonsterHunterActivity extends Activity {
                 WindowManager.LayoutParams.FLAG_FULLSCREEN);
         engine = new MonsterHunterEngine(this);
         setContentView(engine);
+        try {
+            MonsterHunterAssetCatalog catalog = new MonsterHunterAssetCatalog(getAssets());
+            catalog.load();
+            engine.setResourceStatus("ORIGINAL DATA LOADED: " + catalog.size() + " FILES");
+        } catch (java.io.IOException error) {
+            engine.setResourceStatus("RESOURCE LOAD ERROR");
+        }
         engine.start();
     }
 
