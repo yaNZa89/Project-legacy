@@ -29,7 +29,7 @@ The outer JAR has 17 entries: five classes and twelve data files. Several data f
 | `syokibugu` | `m_pc1.mtra` | Player-character model/animation data |
 | `mhi_9.sp` | `m_pc1.mtra` | Companion SP package; same player model entry found |
 
-The first image-table routine reads a count byte, a two-byte length table, then passes each image record to DoJa `MediaManager.getImage`. Image index 19 is handled as a paletted image. This is a concrete starting point for reproducing image extraction in native Java.
+The original `idata.dat` begins with a count of 54 and contains 54 concatenated GIF records. Their boundaries were parsed from the GIF block structure (not by naïvely splitting at signatures), and all 54 images have now been decoded by the native Android catalog. See `MONSTER_HUNTER_IMAGE_INDEX.md` for dimensions and visual identification. The original code also treats image index 19 specially as a paletted image. The native title screen now draws original image 0 (logo); the field test draws image 2 (village illustration), image 5 (wooden HUD panel), and image 22 (map graphic).
 
 ## Network and save dependencies
 
@@ -44,7 +44,7 @@ The app also writes to DoJa `scratchpad:///0;pos=...` storage. The native port m
 ## Native implementation status
 
 - Original JAR/JAM/SP files are bundled in the Android app assets.
-- `MonsterHunterAssetCatalog` reads the JAR as data and extracts inner ZIP-style resources. It does not load or execute any DoJa classes.
+- `MonsterHunterAssetCatalog` reads the JAR as data, extracts inner ZIP-style resources, parses `idata.dat`, and decodes all 54 original GIF images to Android `Bitmap` objects. It does not load or execute any DoJa classes.
 - CI successfully builds the API 19 debug APK and uploads the disassembly/resource-analysis artifact.
 - The visible field and hunter marker remain a temporary input/render harness. Original images, 3D models, map geometry, combat, quests, and persistence have not yet been ported.
 
