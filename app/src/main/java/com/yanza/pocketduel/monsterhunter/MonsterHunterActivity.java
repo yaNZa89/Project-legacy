@@ -26,6 +26,11 @@ public final class MonsterHunterActivity extends Activity {
             MonsterHunterMtraResource animation = new MonsterHunterMtraResource(
                     catalog.get("syokibugu/m_pc1.mtra"));
             engine.setAnimationResource(animation);
+            MonsterHunterIndexedBank enemyBank = MonsterHunterIndexedBank.parse(
+                    catalog.get("enemy.dat"));
+            MonsterHunterIndexedBank paletteBank = MonsterHunterIndexedBank.parse(
+                    catalog.get("pal.dat"));
+            engine.setResourceBanks(enemyBank, paletteBank);
         } catch (Exception error) {
             engine.setResourceStatus("ORIGINAL RESOURCE ERROR");
         }
