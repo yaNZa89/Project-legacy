@@ -20,6 +20,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Inspect original Monster Hunter DoJa archive
+        run: bash tools/inspect-monsterhunter-jar.sh
+      - name: Upload original game analysis
+        uses: actions/upload-artifact@v4
+        with:
+          name: monsterhunter-doja-analysis
+          path: build/monsterhunter-analysis/
       - name: Install Android SDK platform and build tools
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true

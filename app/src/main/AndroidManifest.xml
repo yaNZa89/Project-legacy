@@ -4,11 +4,11 @@
     <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="28" />
     <application
         android:allowBackup="false"
-        android:label="Pocket Duel"
+        android:label="Monster Hunter Native"
         android:theme="@android:style/Theme.Holo.NoActionBar"
         >
         <activity
-            android:name=".MainActivity"
+            android:name=".monsterhunter.MonsterHunterActivity"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize"
             android:screenOrientation="portrait"
             >
